@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { calculateLevel, hasAttemptedDailyQuestToday } from '../services/userService';
+import { getDailySpotlightCountry } from '../services/dailyChallengeService';
 import {
   Gamepad2,
   BookMarked,
@@ -35,6 +36,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const levelInfo = calculateLevel(userProfile?.xp || 0);
   const discoveredCount = userProfile?.discoveredCountries?.length || 1;
   const dailyCompletedToday = hasAttemptedDailyQuestToday(userProfile);
+  const spotlightCountry = React.useMemo(() => getDailySpotlightCountry(), []);
   const totalWins = userProfile?.victories ?? userProfile?.gamesWon ?? 0;
 
   return (
@@ -208,12 +210,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="rounded-3xl bg-[#111827] border border-amber-500/25 p-5 sm:p-6 shadow-xl">
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="text-2xl">🇲🇽</span>
+                <span className="text-2xl">{spotlightCountry.flag}</span>
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">
                     DAILY CHALLENGE • 1 ATTEMPT / DAY
                   </span>
-                  <h4 className="text-sm sm:text-base font-black text-white">Discover Mexico Today</h4>
+                  <h4 className="text-sm sm:text-base font-black text-white">
+                    Discover {spotlightCountry.name} Today
+                  </h4>
                 </div>
               </div>
               {dailyCompletedToday ? (
@@ -229,26 +233,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
             <p className="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
               {dailyCompletedToday
-                ? "You have completed today's Daily Quest attempt. Come back tomorrow for a brand new destination!"
-                : 'Answer 5 cultural questions about Mexico and earn gold coins + unlock the Aztec Luminary badge!'}
+                ? `You completed today's ${spotlightCountry.name} quest! Tap below to view your score and countdown to tomorrow's destination.`
+                : `Answer 5 cultural questions about ${spotlightCountry.name} to earn up to +300 XP, 50 gold coins & keep your streak alive!`}
             </p>
             <button
-              disabled={dailyCompletedToday}
               onClick={() => {
-                if (dailyCompletedToday) return;
                 sounds.playPop();
                 onOpenDailyChallenge();
               }}
-              className={`w-full py-3 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all ${
+              className={`w-full py-3 rounded-xl font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer active:translate-y-0.5 ${
                 dailyCompletedToday
-                  ? 'bg-[#0B0F19] border border-slate-800 text-emerald-400 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-[0_4px_12px_rgba(245,158,11,0.25)] active:translate-y-0.5 cursor-pointer'
+                  ? 'bg-[#0B0F19] hover:bg-slate-900 border border-emerald-500/30 text-emerald-400'
+                  : 'bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 shadow-[0_4px_12px_rgba(245,158,11,0.25)]'
               }`}
             >
               {dailyCompletedToday ? (
                 <>
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Daily Quest Completed Today</span>
+                  <span>View Today&apos;s Result</span>
                 </>
               ) : (
                 <>

@@ -27,6 +27,12 @@ export function getTodayDateString(): string {
   return new Date().toISOString().split('T')[0];
 }
 
+export function getYesterdayDateString(): string {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().split('T')[0];
+}
+
 export function hasAttemptedDailyQuestToday(user?: Partial<UserProfile> | null): boolean {
   const todayStr = getTodayDateString();
   if (user?.lastAttemptDate === todayStr || user?.lastDailyChallengeDate === todayStr) {
@@ -142,6 +148,8 @@ export function normalizeUserProfile(raw: Partial<UserProfile> | null | undefine
   const levelVal = typeof raw?.level === 'number' ? Math.max(raw.level, computedLevel) : computedLevel;
 
   const lastAttempt = raw?.lastAttemptDate || raw?.lastDailyChallengeDate;
+  const lastCompleted = raw?.lastDailyChallengeDate;
+  const todayStr = getTodayDateString();
 
   return {
     uid: resolvedUid,
@@ -163,9 +171,9 @@ export function normalizeUserProfile(raw: Partial<UserProfile> | null | undefine
     discoveredCountries: Array.isArray(raw?.discoveredCountries) ? raw.discoveredCountries : [countryCode],
     unlockedBadges: Array.isArray(raw?.unlockedBadges) ? raw.unlockedBadges : [],
     dailyStreak: typeof raw?.dailyStreak === 'number' ? raw.dailyStreak : 1,
-    lastDailyChallengeDate: lastAttempt,
+    lastDailyChallengeDate: lastCompleted,
     lastAttemptDate: lastAttempt,
-    dailyQuestCompleted: raw?.dailyQuestCompleted ?? Boolean(lastAttempt === getTodayDateString()),
+    dailyQuestCompleted: Boolean(lastAttempt === todayStr),
     lastDailyScore: typeof raw?.lastDailyScore === 'number' ? raw.lastDailyScore : undefined,
     role: raw?.role || 'user',
     createdAt: raw?.createdAt || new Date().toISOString(),
@@ -329,9 +337,9 @@ export async function markDailyQuestAttempted(uid: string, score?: number): Prom
     }
   }
 
+  // Only record lastAttemptDate on start so lastDailyChallengeDate stays intact for accurate streak calculation upon completion
   const updates: Partial<UserProfile> = {
     lastAttemptDate: todayStr,
-    lastDailyChallengeDate: todayStr,
     dailyQuestCompleted: true,
     ...(typeof score === 'number' ? { lastDailyScore: score } : {}),
     lastActiveAt: new Date().toISOString(),
@@ -349,7 +357,7 @@ export async function awardGameResults(
   opponentUsername?: string,
   opponentAvatar?: string,
   extraUpdates?: { isDailyQuest?: boolean; dailyScore?: number }
-): Promise<{ leveledUp: boolean; newLevel: number; newlyUnlockedCountry?: string; newBadges: string[] }> {
+): Promise<{ leveledUp: boolean; newLevel: number; newlyUnlockedCountry?: string; newBadges: string[]; dailyStreak?: number }> {
   const targetUid = auth.currentUser?.uid || uid;
   const current = (await getUserProfile(targetUid)) || normalizeUserProfile({ uid: targetUid }, targetUid);
 
@@ -433,6 +441,25 @@ export async function awardGameResults(
     newBadges.push('champion');
   }
 
+  // Compute daily streak accurately when completing a Daily Quest
+  const todayStr = getTodayDateString();
+  const yesterdayStr = getYesterdayDateString();
+  let nextDailyStreak = current.dailyStreak || 1;
+  if (extraUpdates?.isDailyQuest) {
+    const prevCompletedDate = current.lastDailyChallengeDate;
+    if (prevCompletedDate === todayStr) {
+      nextDailyStreak = Math.max(1, current.dailyStreak || 1);
+    } else if (prevCompletedDate === yesterdayStr) {
+      nextDailyStreak = (current.dailyStreak || 0) + 1;
+    } else {
+      nextDailyStreak = 1;
+    }
+    if (nextDailyStreak >= 3 && !unlockedBadges.includes('streak_master')) {
+      unlockedBadges.push('streak_master');
+      newBadges.push('streak_master');
+    }
+  }
+
   // Extra XP from new badges
   let bonusBadgeXp = 0;
   newBadges.forEach((bId) => {
@@ -443,7 +470,6 @@ export async function awardGameResults(
   const totalXpDelta = xpEarned + bonusBadgeXp;
   const finalXp = baseNewXp + bonusBadgeXp;
   const finalLevel = calculateLevel(finalXp).level;
-  const todayStr = getTodayDateString();
 
   // Immediately update local cached profile and emit event for instant UI feedback
   const nextLocalProfile: UserProfile = normalizeUserProfile(
@@ -463,8 +489,8 @@ export async function awardGameResults(
             lastAttemptDate: todayStr,
             lastDailyChallengeDate: todayStr,
             dailyQuestCompleted: true,
-            lastDailyScore: extraUpdates.dailyScore,
-            dailyStreak: (current.dailyStreak || 1) + 1,
+            ...(typeof extraUpdates.dailyScore === 'number' ? { lastDailyScore: extraUpdates.dailyScore } : {}),
+            dailyStreak: nextDailyStreak,
           }
         : {}),
       lastActiveAt: new Date().toISOString(),
@@ -492,7 +518,7 @@ export async function awardGameResults(
             lastDailyChallengeDate: todayStr,
             dailyQuestCompleted: true,
             ...(typeof extraUpdates.dailyScore === 'number' ? { lastDailyScore: extraUpdates.dailyScore } : {}),
-            dailyStreak: increment(1),
+            dailyStreak: nextDailyStreak,
           }
         : {}),
       lastActiveAt: new Date().toISOString(),
@@ -519,6 +545,7 @@ export async function awardGameResults(
     newLevel: finalLevel,
     newlyUnlockedCountry,
     newBadges,
+    ...(extraUpdates?.isDailyQuest ? { dailyStreak: nextDailyStreak } : {}),
   };
 }
 
