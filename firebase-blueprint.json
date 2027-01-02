@@ -216,23 +216,11 @@
     },
     "/gameRooms/{roomId}": {
       "schema": "GameRoom",
-      "description": "Real-time game sessions between two players"
-    },
-    "/rooms/{roomId}": {
-      "schema": "GameRoom",
-      "description": "Multiplayer rooms accessible by 6-digit room code for all users"
-    },
-    "/duels/{duelId}": {
-      "schema": "GameRoom",
-      "description": "Multiplayer 1v1 duels for all users"
+      "description": "Real-time game sessions between two players (supports quick match and 6-char private room codes)"
     },
     "/gameRooms/{roomId}/messages/{messageId}": {
       "schema": "ChatMessage",
       "description": "In-game chat messages"
-    },
-    "/matchmaking/{ticketId}": {
-      "schema": "MatchmakingQueue",
-      "description": "Active matchmaking tickets waiting for opponents"
     },
     "/users/{userId}/passport/{countryCode}": {
       "schema": "PassportCountry",

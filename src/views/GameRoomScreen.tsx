@@ -1900,7 +1900,7 @@ export const GameRoomScreen: React.FC<GameRoomScreenProps> = ({
                             <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-400/80" />
                           </div>
                           <span className="text-[9px] sm:text-[10px] font-black text-slate-500 group-hover:text-cyan-400 uppercase tracking-widest mt-1.5 transition-colors">
-                            MAPIA
+                            WORLD
                           </span>
                         </button>
                       );

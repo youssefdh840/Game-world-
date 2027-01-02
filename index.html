@@ -8,9 +8,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>Mapia: World Challenge</title>
+    <title>World Challenge</title>
     <meta name="description" content="A social multiplayer mobile game to meet people from around the world and play cultural mini-games." />
-    <meta property="og:title" content="Mapia: World Challenge" />
+    <meta property="og:title" content="World Challenge" />
     <meta property="og:description" content="A social multiplayer mobile game to meet people from around the world and play cultural mini-games." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -43,7 +43,7 @@
     <script>
       (function() {
         try {
-          var saved = localStorage.getItem('mapia_theme');
+          var saved = localStorage.getItem('wc_theme') || localStorage.getItem('mapia_theme');
           var isBlack = saved === 'black' || saved === 'pure_black';
           var root = document.documentElement;
           root.classList.add('dark');

@@ -117,7 +117,7 @@ export const TopHeader: React.FC<{
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="text-xs sm:text-base font-black tracking-tight truncate flex items-center gap-1 sm:gap-1.5 leading-tight">
-              <span className={isDark ? 'text-white' : 'text-slate-950'}>MAPIA</span>
+              <span className={isDark ? 'text-white' : 'text-slate-950'}>WORLD</span>
               <span
                 className={`text-[9px] sm:text-[10px] tracking-widest font-extrabold uppercase px-1 sm:px-1.5 py-0.5 rounded border ${
                   isDark
@@ -125,7 +125,7 @@ export const TopHeader: React.FC<{
                     : 'text-amber-700 bg-amber-50 border-amber-300/80'
                 }`}
               >
-                WORLD
+                CHALLENGE
               </span>
             </h1>
             <div

@@ -3,12 +3,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Default deny catch-all
+    // Default deny catch-all (blocks all unknown/unused collections)
     match /{document=**} {
       allow read, write: if false;
     }
 
+    // ---------------------------------------------------------
     // Hardened Global Helpers
+    // ---------------------------------------------------------
     function isValidId(id) {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -29,84 +31,154 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Admin check requires verified email OR explicit document in /admins/{uid}
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.token.email == 'youssefdh840@gmail.com' ||
+        (request.auth.token.email_verified == true && request.auth.token.email == 'youssefdh840@gmail.com') ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
-    // Admins Collection: Read for signed-in users (to verify permissions), write only by admin
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints
+    // ---------------------------------------------------------
+    function isValidUserFields(data) {
+      return (!('username' in data) || (data.username is string && data.username.size() >= 2 && data.username.size() <= 50)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 300)) &&
+        (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 500)) &&
+        (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() <= 10)) &&
+        (!('countryName' in data) || (data.countryName is string && data.countryName.size() <= 100)) &&
+        (!('countryFlag' in data) || (data.countryFlag is string && data.countryFlag.size() <= 20)) &&
+        (!('xp' in data) || (data.xp is number && data.xp >= 0)) &&
+        (!('coins' in data) || (data.coins is number && data.coins >= 0)) &&
+        (!('level' in data) || (data.level is number && data.level >= 1)) &&
+        (!('dailyStreak' in data) || (data.dailyStreak is number && data.dailyStreak >= 0)) &&
+        (!('discoveredCountries' in data) || (data.discoveredCountries is list && data.discoveredCountries.size() <= 250)) &&
+        (!('unlockedBadges' in data) || (data.unlockedBadges is list && data.unlockedBadges.size() <= 100));
+    }
+
+    function isValidGameRoomFields(data) {
+      return (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 128)) &&
+        (!('roomCode' in data) || (data.roomCode is string && data.roomCode.size() <= 20)) &&
+        (!('hostId' in data) || (data.hostId is string && data.hostId.size() <= 128)) &&
+        (!('guestId' in data) || (data.guestId is string && data.guestId.size() <= 128)) &&
+        (!('hostUsername' in data) || (data.hostUsername is string && data.hostUsername.size() <= 60)) &&
+        (!('guestUsername' in data) || (data.guestUsername is string && data.guestUsername.size() <= 60)) &&
+        (!('hostAvatar' in data) || (data.hostAvatar is string && data.hostAvatar.size() <= 500)) &&
+        (!('guestAvatar' in data) || (data.guestAvatar is string && data.guestAvatar.size() <= 500)) &&
+        (!('hostScore' in data) || (data.hostScore is number && data.hostScore >= 0 && data.hostScore <= 100000)) &&
+        (!('guestScore' in data) || (data.guestScore is number && data.guestScore >= 0 && data.guestScore <= 100000)) &&
+        (!('hostAnswer' in data) || data.hostAnswer == null || (data.hostAnswer is string && data.hostAnswer.size() <= 200)) &&
+        (!('guestAnswer' in data) || data.guestAnswer == null || (data.guestAnswer is string && data.guestAnswer.size() <= 200)) &&
+        (!('status' in data) || data.status in ['waiting', 'starting', 'playing', 'ready', 'finished']) &&
+        (!('currentRound' in data) || (data.currentRound is number && data.currentRound >= 0 && data.currentRound <= 20)) &&
+        (!('totalRounds' in data) || (data.totalRounds is number && data.totalRounds >= 1 && data.totalRounds <= 20)) &&
+        (!('questionIds' in data) || (data.questionIds is list && data.questionIds.size() <= 20)) &&
+        (!('questions' in data) || (data.questions is list && data.questions.size() <= 20)) &&
+        (!('winnerId' in data) || data.winnerId == null || (data.winnerId is string && data.winnerId.size() <= 128)) &&
+        (!('gameMode' in data) || (data.gameMode is string && data.gameMode.size() <= 50));
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['roomId', 'senderId', 'text', 'type', 'createdAt']) &&
+        data.roomId is string && data.roomId.size() > 0 && data.roomId.size() <= 128 &&
+        data.senderId is string && data.senderId.size() > 0 && data.senderId.size() <= 128 &&
+        (!('senderUsername' in data) || (data.senderUsername is string && data.senderUsername.size() <= 60)) &&
+        (!('senderAvatar' in data) || (data.senderAvatar is string && data.senderAvatar.size() <= 500)) &&
+        (!('senderCountryFlag' in data) || (data.senderCountryFlag is string && data.senderCountryFlag.size() <= 20)) &&
+        data.text is string && data.text.size() <= 500 &&
+        data.type in ['text', 'emoji', 'system'] &&
+        data.createdAt is string && data.createdAt.size() <= 50;
+    }
+
+    // ---------------------------------------------------------
+    // Admins Collection
+    // ---------------------------------------------------------
     match /admins/{adminId} {
-      allow read: if isSignedIn() && isValidId(adminId);
+      allow get: if isSignedIn() && isValidId(adminId);
+      allow list: if isAdmin();
       allow write: if isAdmin() && isValidId(adminId);
     }
 
-    // Users Collection: Public reading for profiles and leaderboards; strict owner mutation
+    // ---------------------------------------------------------
+    // Users Collection (profiles & global leaderboard)
+    // ---------------------------------------------------------
     match /users/{userId} {
       allow get: if isValidId(userId);
       allow list: if true;
 
-      // Profile creation: user can only create their own profile; cannot elevate role to admin
       allow create: if isOwner(userId) && isValidId(userId) &&
         incoming().uid == userId &&
-        incoming().username is string && incoming().username.size() >= 2 && incoming().username.size() <= 50 &&
+        isValidUserFields(incoming()) &&
+        ('username' in incoming()) &&
         (!('role' in incoming()) || incoming().role != 'admin' || isAdmin());
 
-      // Profile updates: user can update their own profile; uid remains immutable; role escalation forbidden
-      allow update: if isValidId(userId) && (
+      allow update: if isValidId(userId) && isValidUserFields(incoming()) && (
         isAdmin() || (
           isOwner(userId) &&
-          incoming().uid == existing().uid &&
-          (!('role' in incoming()) || incoming().role == existing().role || isAdmin())
+          (!('uid' in existing()) || !('uid' in incoming()) || incoming().uid == existing().uid) &&
+          (!('role' in incoming()) || incoming().role == existing().role || (!('role' in existing()) && incoming().role == 'user'))
         )
       );
 
       allow delete: if isAdmin() && isValidId(userId);
 
-      // Subcollection: User's Virtual Passport Stamps
+      // Virtual Passport Stamps subcollection
       match /passport/{countryCode} {
-        allow read: if isValidId(userId);
-        allow create, update: if (isOwner(userId) || isAdmin()) && isValidId(countryCode);
-        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(countryCode);
+        allow get: if isValidId(userId) && isValidId(countryCode);
+        allow list: if isValidId(userId);
+        allow create, update: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(countryCode);
+        allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId) && isValidId(countryCode);
       }
     }
 
-    // Rooms Collection: Permitted for all users (guests, anonymous, and registered) to create and join by 6-digit code
-    match /rooms/{roomId} {
-      allow read, write: if true;
-
-      match /{allSubcollections=**} {
-        allow read, write: if true;
-      }
-    }
-
-    // Duels Collection: Permitted for all users (guests, anonymous, and registered)
-    match /duels/{duelId} {
-      allow read, write: if true;
-
-      match /{allSubcollections=**} {
-        allow read, write: if true;
-      }
-    }
-
-    // Game Rooms Collection: Permitted for all users (guest players and authenticated users)
+    // ---------------------------------------------------------
+    // Game Rooms (supports registered + guest play with strict schema & state guards)
+    // ---------------------------------------------------------
     match /gameRooms/{roomId} {
-      allow read, write: if true;
+      allow get: if isValidId(roomId);
+      allow list: if true;
 
-      match /{allSubcollections=**} {
-        allow read, write: if true;
+      allow create: if isValidId(roomId) &&
+        incoming().keys().hasAll(['hostId', 'status', 'currentRound']) &&
+        isValidGameRoomFields(incoming());
+
+      allow update: if isValidId(roomId) &&
+        isValidGameRoomFields(incoming()) &&
+        (
+          isAdmin() || (
+            existing().status != 'finished' &&
+            (!('hostId' in existing()) || !('hostId' in incoming()) || incoming().hostId == existing().hostId)
+          )
+        );
+
+      // Only waiting or finished rooms can be deleted (prevents disrupting active matches)
+      allow delete: if isValidId(roomId) && (
+        isAdmin() || existing().status in ['waiting', 'finished']
+      );
+
+      // In-game chat messages (immutable once created; bound to parent room)
+      match /messages/{messageId} {
+        allow get: if isValidId(roomId) && isValidId(messageId);
+        allow list: if isValidId(roomId);
+        allow create: if isValidId(roomId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) &&
+          exists(/databases/$(database)/documents/gameRooms/$(roomId));
+        allow update, delete: if isAdmin() && isValidId(roomId) && isValidId(messageId);
       }
     }
 
-    // Matchmaking Queue: Permitted for all users
-    match /matchmaking/{ticketId} {
-      allow read, write: if true;
-    }
-
-    // Friendships Collection: Requesters and receivers have access
+    // ---------------------------------------------------------
+    // Friendships Collection
+    // ---------------------------------------------------------
     match /friendships/{friendshipId} {
-      allow read: if isSignedIn() && isValidId(friendshipId) && (
+      allow get: if isSignedIn() && isValidId(friendshipId) && (
+        existing().requesterId == request.auth.uid ||
+        existing().receiverId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
         resource.data.requesterId == request.auth.uid ||
         resource.data.receiverId == request.auth.uid ||
         isAdmin()
@@ -114,40 +186,49 @@ service cloud.firestore {
       allow create: if isSignedIn() && isValidId(friendshipId) &&
         incoming().requesterId == request.auth.uid;
       allow update: if isSignedIn() && isValidId(friendshipId) && (
-        resource.data.requesterId == request.auth.uid ||
-        resource.data.receiverId == request.auth.uid ||
+        existing().requesterId == request.auth.uid ||
+        existing().receiverId == request.auth.uid ||
         isAdmin()
       );
       allow delete: if isSignedIn() && isValidId(friendshipId) && (
-        resource.data.requesterId == request.auth.uid ||
-        resource.data.receiverId == request.auth.uid ||
+        existing().requesterId == request.auth.uid ||
+        existing().receiverId == request.auth.uid ||
         isAdmin()
       );
     }
 
-    // Reports Collection: Only reporter can create report; only admins can inspect/resolve
+    // ---------------------------------------------------------
+    // Reports Collection
+    // ---------------------------------------------------------
     match /reports/{reportId} {
       allow create: if isSignedIn() && isValidId(reportId) &&
         incoming().reporterId == request.auth.uid &&
-        incoming().reason is string && incoming().reason.size() <= 200;
+        incoming().reason is string && incoming().reason.size() > 0 && incoming().reason.size() <= 200 &&
+        (!('details' in incoming()) || (incoming().details is string && incoming().details.size() <= 1000)) &&
+        (!('status' in incoming()) || incoming().status == 'pending');
       allow read, update, delete: if isAdmin();
     }
 
-    // Questions Catalog: Public read, admin write
+    // ---------------------------------------------------------
+    // Questions & Countries Catalogs (public read, admin write)
+    // ---------------------------------------------------------
     match /questions/{questionId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(questionId);
+      allow list: if true;
+      allow write: if isAdmin() && isValidId(questionId);
     }
 
-    // Countries Catalog: Public read, admin write
     match /countries/{countryCode} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get: if isValidId(countryCode);
+      allow list: if true;
+      allow write: if isAdmin() && isValidId(countryCode);
     }
 
-    // Connection Health Check Probe
+    // ---------------------------------------------------------
+    // Connection Health Check Probe (restricted strictly to 'connection' doc)
+    // ---------------------------------------------------------
     match /test/{docId} {
-      allow read: if true;
+      allow get: if docId == 'connection';
     }
   }
 }

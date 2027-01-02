@@ -12,13 +12,13 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const THEME_STORAGE_KEY = 'mapia_theme';
+const THEME_STORAGE_KEY = 'wc_theme';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window !== 'undefined') {
       try {
-        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        const saved = localStorage.getItem(THEME_STORAGE_KEY) || localStorage.getItem('mapia_theme');
         if (saved === 'black' || saved === 'pure_black') {
           return 'black';
         }
@@ -65,7 +65,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     try {
-      window.dispatchEvent(new CustomEvent('mapia_theme_change', { detail: { theme: mode } }));
+      window.dispatchEvent(new CustomEvent('wc_theme_change', { detail: { theme: mode } }));
     } catch {
       // ignore
     }

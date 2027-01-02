@@ -368,7 +368,7 @@ export function subscribeToFallbackRoom(
 // -------------------------------------------------------------
 // WebRTC Direct Peer Synchronization (Worldwide Cross-Device)
 // -------------------------------------------------------------
-const PEERJS_PREFIX = 'wc-mapia-v2-';
+const PEERJS_PREFIX = 'wc-world-v2-';
 
 export function initHostPeer(
   roomCode: string,

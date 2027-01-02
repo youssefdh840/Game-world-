@@ -1,191 +1,113 @@
-# تحدي العالم | World Challenge 🌍✈️🎮
+# World Challenge 🌍✈️
 
-> **لعبة تحدي ثقافية اجتماعية في الوقت الفعلي متعددة اللاعبين (Real-Time Multiplayer Cultural Game)**
-> التقي بلاعبين من جميع أنحاء العالم، تنافس في ألعاب تفاعلية مباشرة، واجمع أختام وتأشيرات جواز سفرك الافتراضي!
-
----
-
-## 📑 جدول المحتويات / Table of Contents
-- [نظرة عامة (Overview)](#-نظرة-عامة-overview)
-- [الألعاب التنافسية الفعالة (Active Game Modes)](#-الألعاب-التنافسية-الفعالة-active-game-modes)
-- [المميزات الرئيسية (Key Features)](#-المميزات-الرئيسية-key-features)
-- [نظام جواز السفر والأوسمة (Virtual Passport & Badges)](#-نظام-جواز-السفر-والأوسمة-virtual-passport--badges)
-- [المزامنة اللحظية والشبكة (Realtime Sync & Networking)](#-المزامنة-اللحظية-والشبكة-realtime-sync--networking)
-- [التقنيات المستخدمة (Tech Stack)](#-التقنيات-المستخدمة-tech-stack)
-- [هيكلية المشروع (Project Structure)](#-هيكلية-المشروع-project-structure)
-- [التشغيل والتثبيت محلياً (Setup & Installation)](#-التشغيل-والتثبيت-محليا-setup--installation)
-- [قواعد الأمان والبيانات (Security & Firestore)](#-قواعد-الأمان-والبيانات-security--firestore)
+A mobile-first, real-time 1v1 multiplayer cultural trivia & mini-game web app built with **React 19, TypeScript, Tailwind CSS v4, Firebase (Auth + Firestore), and PeerJS**. Players compete globally via quick matchmaking or private 6-character room codes, complete a rotating Daily Challenge, and stamp countries into a virtual passport.
 
 ---
 
-## 🌟 نظرة عامة (Overview)
+## Key Features
 
-**World Challenge** هي لعبة ويب تفاعلية للهواتف المحمولة والحواسيب تجمع بين التنافسية الثقافية والتعارف العالمي:
-- **العب (Play):** تنافس رأساً برأس (1 ضد 1) عبر نظام المطابقة التلقائي السريع أو في غرف خاصة مع أصدقائك عبر رمز الغرفة (Room Code) المكون من 6 خانات.
-- **تعرّف (Connect):** التقي بلاعبين من أكثر من 25 دولة مختلفة (تونس 🇹🇳، اليابان 🇯🇵، فرنسا 🇫🇷، البرازيل 🇧🇷، مصر 🇪🇬، كوريا الجنوبية 🇰🇷، وغيرها الكثير).
-- **استكشف (Explore):** اختبر معلوماتك العامة، سرعة بديهتك، قوة ذاكرتك، ومهاراتك المنطقية لجمع أختام الدول في جواز سفرك.
-
----
-
-## 🎮 الألعاب التنافسية الفعالة (Active Game Modes)
-
-تم اعتماد **4 ألعاب تنافسية رئيسية** مصممة بعناية لتقديم تجربة لعب متوازنة وممتعة في الوقت الفعلي:
-
-| اللعبة | الرمز | نمط اللعب | تفاصيل التحدي |
-| :--- | :---: | :---: | :--- |
-| **Country Quiz**<br>*(أسئلة وأعلام الدول)* | 🌍 | 5 جولات<br>+250 XP | • مسابقة مصورة لاختبار المعرفة بأعلام الدول، العواصم العالمية، والمعالم التراثية.<br>• اختيار 5 أسئلة فريدة عشوائياً لكل مباراة دون أي تكرار.<br>• تلميحات العاصمة الصحيحة ومكافآت السرعة للإجابة الخاطفة. |
-| **Guess the Number**<br>*(تخمين الأرقام والمنطق)* | 🔢 | 3 جولات<br>+180 XP | • تنافس منطقي لاكتشاف الرقم السري المستهدف (من 1 إلى 100) بأقل عدد ممكن من المحاولات قبل الخصم.<br>• إشارات ذكية فورية: أعلى (High ⬆️) أو أقل (Low ⬇️).<br>• نظام تفاعلي من 6 محاولات كحد أقصى لكل جولة. |
-| **Word Scramble**<br>*(ترتيب الحروف والكلمات)* | 🔤 | 5 جولات<br>+180 XP | • سباق سرعة مباشر (1v1 Speed Duel) لفك ترتيب حروف الكلمات الجغرافية والثقافية.<br>• مؤقت تنازلي سريع (20 ثانية لكل كلمة).<br>• احتساب 100 نقطة أساسية + 5 نقاط إضافية عن كل ثانية متبقية في العداد. |
-| **Memory Match**<br>*(مطابقة البطاقات والذاكرة)* | 🃏 | شبكة 4×4<br>+180 XP | • حلبة مطابقة الذاكرة (World Explorer) بكشف 8 أزواج متطابقة من معالم التراث والأعلام العالمية.<br>• مؤقت 50 ثانية لإكمال الشبكة.<br>• مكافآت لسلسلة المطابقات المتتالية (Combo Streaks) وسرعة فتح البطاقات. |
+- **4 Real-Time Multiplayer Mini-Games** (quick match & private 6-char room codes)
+  1. **Country Quiz** — 5 unique, non-repeating visual questions per match (flags, capitals, monuments, food, music, traditions, and national facts) with speed scoring.
+  2. **Word Scramble** — 5-round 1v1 speed duel unscrambling geographic and cultural words (20s timer, `+100` base pts + `+5` pts per remaining second, keyboard & tap controls).
+  3. **Guess the Number** — 3-round logic duel finding the secret target (1–100) within 6 tries using real-time High/Low hints.
+  4. **Memory Match** — 4×4 grid (8 landmark/flag pairs, 50s timer) with deterministic room-seeded board layouts so both players play the exact same grid, combo streaks, and live score sync.
+- **Rotating Daily Challenge** — Deterministically rotates across 25 countries daily (00:00 UTC reset), delivering 5 unique questions strictly about today's spotlight country, explanations after every answer, streak tracking, UTC countdown timer, and one-attempt-per-day enforcement.
+- **Virtual Passport & Progression** — Unlock country stamps by playing against global opponents or finishing the Daily Challenge; earn XP, coins, levels, and achievement badges (including *Daily Pioneer* for 3-day streaks).
+- **Social & Safety** — Live in-game chat with emoji reactions, profanity filtering, player reporting, mute controls, and a role-based Admin Dashboard for questions and moderation reports.
+- **Auth & Session Persistence** — One-click Google Sign-In (`browserLocalPersistence`), Email/Password, and Instant Guest Play with country selector.
+- **Dual-Layer Sync & Audio** — Firestore real-time listeners (`onSnapshot`) with PeerJS / WebRTC fallback, plus synthesized Web Audio API sound effects and confetti celebrations (no heavy audio files).
 
 ---
 
-## ✨ المميزات الرئيسية (Key Features)
+## Tech Stack
 
-1. **المزامنة واللعب التنافسي المباشر (Real-Time Multiplayer):**
-   - إنشاء غرف خاصة بالرمز (Room Code مثل `GAXF6L`) أو الانضمام السريع.
-   - بحث تلقائي سريع عن خصم متاح عبر خوادم Firestore.
-   - مزامنة فورية لحركات ونتائج اللاعبين وإظهار تقدم كل طرف بدقة وسلاسة.
-   - انتقال فوري وتلقائي للجولة التالية عند إجابة كلا اللاعبين.
-
-2. **تسجيل الدخول الدائم والضيوف (Authentication & Persistence):**
-   - تسجيل الدخول بحساب **Google** بنقرة واحدة، مع تثبيت الجلسة محلياً (`browserLocalPersistence`) لمنع تسجيل الخروج التلقائي عند إغلاق أو تحديث المتصفح.
-   - اللعب الفوري كضيف (**Guest Play**) مع تحديد الاسم ودولة اللاعب وعلمها.
-   - إمكانية التسجيل بالبريد الإلكتروني وكلمة المرور.
-
-3. **الدردشة التفاعلية والمشاعر (In-Game Live Chat):**
-   - شات لحظي مدمج داخل شاشة اللعب مع دعم التعبيرات السريعة والإيموجي الثقافية.
-   - حماية وأمان مع أدوات كتم الصوت والإبلاغ عن السلوك غير اللائق.
-
-4. **المؤثرات الصوتية والاحتفالية (Sound & Audio FX):**
-   - مؤثرات صوتية تفاعلية مبنية بواسطة **Web Audio API** (نقرات الأزرار، الإجابات الصحيحة/الخاطئة، صوت ختم الجواز، وألحان الانتصار).
-   - احتفالات القصاصات الملونة (Confetti) عند حسم الجولات والفوز بالمباراة.
-
-5. **لوحة الصدارة والمهام اليومية (Leaderboards & Quests):**
-   - تصنيف اللاعبين عالمياً، أسبوعياً، ومحلياً حسب الدولة.
-   - مهام يومية متجددة تكافئ اللاعبين بنقاط الخبرة (XP) وسلاسل النشاط اليومي (Daily Streaks).
+- **Frontend:** React 19, TypeScript, Vite 8, Tailwind CSS v4, Lucide Icons, Canvas Confetti
+- **Backend / Cloud:** Firebase Authentication, Cloud Firestore
+- **Realtime Fallback:** PeerJS (WebRTC)
+- **Audio:** Web Audio API synthesizer
+- **Content Included:** 329 curated cultural questions (25 countries with 12–14 questions each), 34 country catalog entries, 10 achievement badges, and landmark memory match deck
 
 ---
 
-## 🛂 نظام جواز السفر والأوسمة (Virtual Passport & Badges)
-
-- **جواز السفر الافتراضي (Digital Passport Booklet):**
-  - في كل مرة تواجه فيها لاعباً من دولة جديدة وتنهي المباراة، يُطبع ختم وتأشيرة تلك الدولة رسمياً في جواز سفرك مع تاريخ المواجهة وعلم الدولة.
-- **مستويات الخبرة (XP & Levels):**
-  - تدرج مستمر من "مسافر مبتدئ" إلى "مستكشف عالمي"، مع شريط تقدم بصري.
-- **نظام الأوسمة والإنجازات (Badges):**
-  - 🏅 *First Journey* — أول مباراة ورحلة مكتملة.
-  - 🗺️ *World Traveler* — مواجهة لاعبين من 5 دول مختلفة.
-  - 👑 *Global Master* — تحقيق الفوز في 10 مباريات متتالية.
-  - ⚡ *Lightning Reflexes* — الإجابة الصحيحة بأسرع توقيت قياسي.
-
----
-
-## ⚡ المزامنة اللحظية والشبكة (Realtime Sync & Networking)
-
-تعتمد اللعبة على معمارية هجينة وموثوقة لضمان استمرار اللعب دون أي بطء أو انقطاع:
-1. **قاعدة بيانات Firestore اللحظية (Primary Cloud Sync):**
-   - الاستماع الفوري عبر دالة `onSnapshot` للتغيرات الطارئة على وثائق الغرفة (`gameRooms`).
-   - حفظ النتائج وحالة اللاعبين وردودهم بشكل آني وموثوق.
-2. **بروتوكول PeerJS / WebRTC (High-Speed Fallback):**
-   - قناة اتصال مباشر P2P لتبادل إشارات الإجابة السريعة في حال تقلبات الشبكة.
-
----
-
-## 🛠️ التقنيات المستخدمة (Tech Stack)
-
-- **الواجهة الأمامية (Frontend):**
-  - [React 19](https://react.dev/) — بيئة العمل لبناء واجهات تفاعلية فائقة السرعة
-  - [TypeScript](https://www.typescriptlang.org/) — دقة وأمان فحص الأنماط البرمجية
-  - [Tailwind CSS v4](https://tailwindcss.com/) — تنسيق متجاوب حديث وعصري للهواتف والشاشات الكبيرة
-  - [Lucide Icons](https://lucide.dev/) — حزمة أيقونات متناسقة وخفيفة
-  - [Canvas Confetti](https://www.npmjs.com/package/canvas-confetti) — مؤثرات بصرية احتفالية
-- **الخدمات السحابية وقاعدة البيانات (Backend & Cloud):**
-  - **Firebase Firestore** — قاعدة بيانات سحابية لحظية لإدارة الغرف والجلسات
-  - **Firebase Authentication** — إدارة هويات المستخدمين مع بقاء الجلسة مفعلة
-- **الصوتيات والشبكات (Audio & Networking):**
-  - **Web Audio API** — توليد نغمات ومؤثرات صوتية نقية دون الحاجة لتحميل ملفات mp3 ضخمة
-  - **PeerJS** — اتصال P2P متزامن للمباريات التنافسية
-
----
-
-## 📂 هيكلية المشروع (Project Structure)
+## Project Structure
 
 ```text
 ├── src/
-│   ├── components/               # المكونات العامة المشتركة
-│   ├── context/                  # سياقات التطبيق (AuthContext, GameContext)
-│   ├── services/                 # الخدمات البرمجية والبيانات
-│   │   ├── firebase.ts           # تهيئة Firebase والمصادقة الدائمة وقاعدة البيانات
-│   │   ├── gameService.ts        # إدارة الغرف والمباريات والنتائج
-│   │   ├── matchmakingService.ts # نظام المطابقة السريعة
-│   │   ├── questionService.ts    # جلب الأسئلة العشوائية ومنع التكرار
-│   │   ├── questionData.ts       # بنك أسئلة الأعلام والدول والعواصم
-│   │   ├── memoryMatchData.ts    # بيانات أزواج بطاقات الذاكرة والمعالم العالمية
-│   │   ├── countryData.ts        # بيانات أكثر من 25 دولة وأعلامها وتفاصيلها
-│   │   ├── soundEffects.ts       # مؤثرات Web Audio الصوتية
-│   │   └── userService.ts        # إدارة ملفات المستخدمين وجواز السفر
-│   ├── views/                    # الشاشات الرئيسية
-│   │   ├── HomeScreen.tsx        # الشاشة الرئيسية
-│   │   ├── PlayScreen.tsx        # شاشة اختيار واحدة من الألعاب الـ 4 الفعالة
-│   │   ├── GameRoomScreen.tsx    # حلبة التحدي والمواجهة المباشرة
-│   │   ├── PassportScreen.tsx    # استعراض صفحات وأختام جواز السفر
-│   │   ├── LeaderboardScreen.tsx # قوائم المتصدرين العالمية والمحلية
-│   │   └── ProfileScreen.tsx     # الملف الشخصي والأوسمة
-│   ├── types/                    # تعريفات الأنواع (TypeScript Types)
-│   ├── App.tsx                   # التوجيه والتنقل الرئيسي
-│   └── main.tsx                  # مدخل تطبيق React
-├── firestore.rules               # قواعد الأمان لقاعدة بيانات Firestore
-├── index.html                    # الصفحة الرئيسية للتطبيق
-├── package.json                  # الاعتماديات والحزم البرمجية
-└── vite.config.ts                # إعدادات Vite
+│   ├── components/            # Shared UI, Navigation, DailyChallengeModal, AdminPanelModal, AuthModal
+│   ├── context/               # AuthContext & ThemeContext (Classic Navy / Pure Black dark themes)
+│   ├── services/
+│   │   ├── firebase.ts              # Firebase init, local auth persistence & diagnostics
+│   │   ├── gameService.ts           # Room sync, scoring, round advancement & in-game chat
+│   │   ├── matchmakingService.ts    # Quick match queue & 6-char private room codes
+│   │   ├── multiplayerFallback.ts   # PeerJS / WebRTC fallback transport
+│   │   ├── dailyChallengeService.ts # UTC country rotation, question picker & reset countdown
+│   │   ├── questionService.ts       # Seeded shuffling, deduplication & question fetching
+│   │   ├── questionData.ts          # 329 curated cultural questions
+│   │   ├── memoryMatchData.ts       # Deterministic 4×4 memory match deck & scoring
+│   │   ├── countryData.ts           # 34 countries with capitals, flags & cultural facts
+│   │   ├── badgesData.ts            # Achievement badge definitions
+│   │   ├── soundEffects.ts          # Web Audio API sound generator
+│   │   └── userService.ts           # User profiles, XP, levels, passport stamps & leaderboard
+│   ├── views/                 # Home, Play, Explore, GameRoom, Passport, Leaderboard, Profile
+│   ├── types/                 # TypeScript interfaces
+│   └── utils/                 # Input sanitization & security helpers
+├── firestore.rules            # Hardened Firestore security rules
+├── firebase-blueprint.json    # Firestore data schema blueprint
+├── .env.example               # Environment variable template
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
 ---
 
-## 🚀 التشغيل والتثبيت محلياً (Setup & Installation)
+## Getting Started (Local & Buyer Handoff)
 
-### المتطلبات المسبقة:
-- [Node.js](https://nodejs.org/) (الإصدار 18 أو أحدث)
-- مدير الحزم `npm`
+### Prerequisites
+- Node.js 18+
+- A Firebase project with **Firestore Database** and **Authentication** (Google & Email/Password providers) enabled
 
-### خطوات التشغيل:
-1. **الانتقال لمجلد المشروع:**
+### Installation
+```bash
+npm install
+```
+
+### Configuration
+1. Create a `.env` file based on `.env.example` (or update `firebase-applet-config.json` with your own Firebase project credentials).
+2. Deploy Firestore security rules:
    ```bash
-   cd world-challenge
+   firebase deploy --only firestore:rules
    ```
+3. Update the admin email in `firestore.rules` (or add admin UIDs to the `/admins/{uid}` collection in Firestore).
 
-2. **تثبيت الحزم البرمجية:**
-   ```bash
-   npm install
-   ```
-
-3. **بدء خادم التطوير المحلي:**
-   ```bash
-   npm run dev
-   ```
-   *يفتح التطبيق على المنفذ `http://localhost:3000`.*
-
-4. **بناء المشروع للإنتاج (Production Build):**
-   ```bash
-   npm run build
-   ```
-
-5. **التحقق من صحة الأنماط والشيفرة (Lint):**
-   ```bash
-   npm run lint
-   ```
+### Scripts
+```bash
+npm run dev     # Start dev server on http://localhost:3000
+npm run lint    # Type-check with tsc --noEmit
+npm run build   # Build production bundle into dist/
+npm run preview # Preview production build locally
+```
 
 ---
 
-## 🔒 قواعد الأمان والبيانات (Security & Firestore)
+## Security & Data Notes
 
-تخضع اللعبة لقواعد أمان وحماية صارمة في `firestore.rules`:
-- عزل بيانات المستخدمين الشخصية بحيث لا يملك صلاحية تعديلها إلا صاحب الحساب نفسه.
-- التحقق من صلاحيات الانضمام والتعديل على وثائق مباريات `gameRooms` لضمان نزاهة النتائج ومنع التلاعب.
-- صلاحيات قراءة عامة للوحات الصدارة المفتوحة للمتنافسين.
+- `firestore.rules` uses a default-deny catch-all, removes unused legacy collections, requires `email_verified == true` for the bootstrapped admin email, enforces strict schema/type/size validation on `users`, `gameRooms`, `messages`, and `reports`, locks finished game rooms against tampering, prevents deletion of active matches, and restricts `/test/connection` health checks strictly to the `connection` document.
+- **Demo Leaderboard Fallback:** When fewer than 5 registered users exist in Firestore (or when offline), the leaderboard supplements the list with 5 clearly defined seed profiles (`SEED_LEADERBOARD` in `src/services/userService.ts`) so the UI never looks empty on first launch. Remove this fallback once your real player base grows.
+- **Pre-Launch Recommendation:** Before scaling broadly, consider splitting user `email` fields into a private `users/{uid}/private/info` subcollection and requiring Firebase Anonymous Auth for guest matchmaking so `gameRooms` rules can also require `request.auth != null`.
 
 ---
 
-## 🌍 المساهمة والتطوير (Contribution)
-المشروع يرحب بأي أفكار لتوسيع بنك الأسئلة أو إضافة معالم تراثية جديدة لأزواج الذاكرة! نتمنى لكم رحلة ممتعة وتحدياً مشوقاً حول العالم! ✈️🏆
+## Monetization Opportunities
+
+The architecture already includes **coins**, **levels**, **daily streaks**, and **passport progression**, making it straightforward to add:
+- Rewarded video / display ads (AdSense or AdMob via Capacitor wrapper)
+- In-app purchases for coin packs, avatars, or ad-free passes (Stripe / RevenueCat)
+- Sponsored daily destination challenges for travel & tourism brands
+- Mobile app packaging (PWA or iOS/Android via Capacitor)
+
+---
+
+## License
+
+All source code and curated question datasets are ready for exclusive transfer and commercial customization.

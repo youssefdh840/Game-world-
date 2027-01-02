@@ -143,8 +143,8 @@ function AppContent() {
         <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-3xl shadow-[0_0_30px_rgba(6,182,212,0.25)] mb-4 animate-pulse">
           🧭
         </div>
-        <h1 className="text-xl font-black tracking-widest text-white">MAPIA</h1>
-        <p className="text-xs text-cyan-400 font-semibold tracking-wider uppercase mt-1">World Challenge</p>
+        <h1 className="text-xl font-black tracking-widest text-white">WORLD CHALLENGE</h1>
+        <p className="text-xs text-cyan-400 font-semibold tracking-wider uppercase mt-1">Global Cultural Arena</p>
       </div>
     );
   }
